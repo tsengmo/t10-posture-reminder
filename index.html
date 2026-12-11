@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T10 彎腰姿勢提醒</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    body { font-family: sans-serif; background: #f4f6f9; display: flex; justify-content: center; padding: 24px; }
+    .card { background: white; padding: 24px 28px; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 520px; max-width: 94vw; }
+    h2 { margin: 0 0 4px 0; }
+    .sub { color: #888; font-size: 14px; }
+    .badge { padding: 12px; border-radius: 12px; font-size: 20px; font-weight: bold; margin: 16px 0; text-align: center; }
+    .waiting { background: #fff3cd; color: #856404; }
+    .normal { background: #d4edda; color: #155724; }
+    .alert { background: #f8d7da; color: #721c24; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0.5; } }
+    .demo { background: #dbeafe; color: #1e40af; }
+    .info { color: #444; font-size: 16px; line-height: 2.0; text-align: left; background: #f8f9fa; padding: 15px 18px; border-radius: 12px; }
+    .note { background: #fff8e1; border-left: 4px solid #d69e2e; padding: 10px 14px; margin: 14px 0; font-size: 14px; line-height: 1.7; }
+    .sim { background: #ebf4ff; border-left: 4px solid #2b6cb0; padding: 10px 14px; margin: 14px 0; font-size: 14px; line-height: 1.7; }
+    button { background: #2b6cb0; color: #fff; border: none; padding: 8px 14px; font-size: 14px; cursor: pointer; border-radius: 4px; margin: 4px 4px 4px 0; }
+    button:hover { background: #2c5282; }
+    button.warn { background: #c53030; }
+    #eventLog { font-family: monospace; font-size: 13px; max-height: 180px; overflow-y: auto; background: #1a202c; color: #a0aec0; padding: 10px; border-radius: 8px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>T10 彎腰姿勢提醒</h2>
+    <p class="sub">照服員彎腰姿勢提醒｜裝置：belt01｜ESP32 + MPU6050 + 震動馬達</p>
+    <div id="statusBox" class="badge waiting">連線中...</div>
+    <div class="info">
+      <div>累計提醒次數：<strong id="alertCount">--</strong> 次</div>
+      <div>目前彎腰角度：<strong>--</strong>（韌體未上傳即時角度，只上傳提醒次數）</div>
+      <div>提醒規則：彎腰超過 45° 且持續 5 秒 → 震動 1 秒；兩次提醒至少間隔 10 秒</div>
+      <div>最近一次提醒：<span id="lastAlert">--</span></div>
+      <div>最後更新時間：<span id="lastTime">--</span></div>
+    </div>
+
+    <div class="note">
+      <strong>資料來源（以韌體 <code>T10彎腰姿勢提醒.ino</code> 為準）：</strong><br>
+      MQTT Topic：<code>t10/posture/belt01</code>，每 10 秒上傳一次，Payload：<code>{"alert": &lt;提醒次數&gt;}</code>。
+      開機後須站直 3 秒自動校準站直基準角度；MPU6050 SDA=GPIO21、SCL=GPIO22；震動馬達經 S8050 電晶體由 GPIO25 驅動。<br>
+      <strong>注意：</strong>韌體預設 MQTT Broker 是區網 <code>192.168.0.100:1883</code>。要讓資料出現在本頁，須把 <code>.ino</code> 的 <code>MQTT_IP</code> 改為 <code>broker.emqx.io</code> 後重新上傳韌體。<br>
+      <strong>倫理紅線：</strong>本裝置資料只用於排班與輔具規劃，不得作為個人績效考核；使用前須取得照服員同意。
+    </div>
+
+    <div class="sim">
+      <strong>模擬演示（非真實感測資料）：</strong><br>
+      <button class="warn" onclick="simBend()">模擬彎腰 52° 持續 5 秒 → 提醒 1 次</button>
+      <div>模擬只在本頁顯示；收到真實 MQTT 訊息後自動切回真實資料。</div>
+    </div>
+
+    <h3>訊息紀錄</h3>
+    <div id="eventLog">（尚無訊息）</div>
+  </div>
+
+  <script>
+    const TOPIC = "t10/posture/belt01";
+    const client = mqtt.connect("wss://broker.emqx.io:8084/mqtt");
+    let lastAlert = null;
+    let alertTimer = null;
+
+    function log(msg, tag) {
+      const el = document.getElementById("eventLog");
+      if (el.innerText === "（尚無訊息）") el.innerText = "";
+      el.innerText = "[" + new Date().toLocaleTimeString() + "] [" + tag + "] " + msg + "\n" + el.innerText;
+    }
+    function setStatus(text, cls) {
+      const box = document.getElementById("statusBox");
+      box.className = "badge " + cls;
+      box.innerText = text;
+    }
+    function showAlertFlash() {
+      setStatus("⚠️ 彎腰太久！已震動提醒", "alert");
+      clearTimeout(alertTimer);
+      alertTimer = setTimeout(() => setStatus("姿勢正常（等待下一次上傳）", "normal"), 10000);
+    }
+
+    client.on("connect", () => {
+      client.subscribe(TOPIC);
+      setStatus("已連線，等待姿勢上傳（每 10 秒）...", "waiting");
+      log("已連線至 wss://broker.emqx.io:8084/mqtt，訂閱 " + TOPIC, "系統");
+    });
+    client.on("message", (topic, message) => {
+      try {
+        const data = JSON.parse(message.toString());
+        if (data.alert === undefined) { log("收到無法解析的訊息：" + message.toString(), "MQTT"); return; }
+        const increased = lastAlert !== null && data.alert > lastAlert;
+        lastAlert = data.alert;
+        document.getElementById("alertCount").innerText = data.alert;
+        document.getElementById("lastTime").innerText = new Date().toLocaleTimeString();
+        if (increased) {
+          document.getElementById("lastAlert").innerText = new Date().toLocaleTimeString();
+          showAlertFlash();
+        } else {
+          setStatus("姿勢正常（等待下一次上傳）", "normal");
+        }
+        log("t10/posture/belt01 " + message.toString(), "MQTT");
+      } catch (e) {
+        log("收到非 JSON 訊息：" + message.toString(), "MQTT");
+      }
+    });
+    client.on("error", () => setStatus("MQTT 連線失敗，請檢查網路", "waiting"));
+
+    function simBend() {
+      const base = lastAlert === null ? 0 : lastAlert;
+      lastAlert = base + 1;
+      document.getElementById("alertCount").innerText = lastAlert;
+      document.getElementById("lastAlert").innerText = new Date().toLocaleTimeString() + "（模擬）";
+      document.getElementById("lastTime").innerText = new Date().toLocaleTimeString();
+      setStatus("模擬演示中：彎腰 52° 持續 5 秒 → 提醒 1 次（非真實資料）", "demo");
+      log("模擬彎腰 52° 持續 5 秒，提醒次數 " + lastAlert, "模擬");
+    }
+  </script>
+</body>
+</html>

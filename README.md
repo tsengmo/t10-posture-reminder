@@ -11,7 +11,13 @@
 | `T10彎腰姿勢提醒.ino` | 韌體主程式（Arduino IDE 直接開啟即可編譯上傳） |
 | `docs/程式及步驟.docx` | 程式及步驟說明文件：零件清單、接線表、IDE 設定、程式邏輯、測試方法與常見問題 |
 
-本 repo 為**韌體專用**，不含網頁儀表板（無 `index.html`）。
+本 repo 以韌體為主，另附 MQTT 網頁儀表板 `index.html`。
+
+## 網頁儀表板
+
+- 線上儀表板（須先開 GitHub Pages）：https://tsengmo.github.io/t10-posture-reminder/
+- 訂閱 MQTT Topic `t10/posture/belt01`（`wss://broker.emqx.io:8084/mqtt`），每 10 秒更新一次累計提醒次數；無資料時顯示 `--`。
+- 注意：韌體預設 Broker 是區網 `192.168.0.100`，須把 `.ino` 的 `MQTT_IP` 改為 `broker.emqx.io` 後重新上傳，儀表板才收得到資料。韌體只上傳提醒次數 `{"alert": N}`，不傳即時彎腰角度。
 
 ## 硬體接線
 
