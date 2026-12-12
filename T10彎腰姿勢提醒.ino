@@ -12,7 +12,7 @@
 // ===== 必改設定 =====
 const char* WIFI_SSID = "WiFi名稱";
 const char* WIFI_PASS="***";
-const char* MQTT_IP   = "192.168.0.100";
+const char* MQTT_IP = "broker.emqx.io"; // 公開 MQTT broker，儀表板/APK/EXE 訂閱同一個；原區網 broker 為 192.168.0.100
 const char* DEVICE_ID = "belt01";   // 裝置編號
 
 const float         BEND_DEG = 45;    // 彎腰角度閾值(度)
