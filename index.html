@@ -73,24 +73,41 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
 .app-main button{width:100%;margin-bottom:8px}
 }
 </style>
+<style id="inner-icons">
+/* ---- 儀表板內部圖示（inline SVG，離線可用，僅外觀） ---- */
+.ii{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:9px;background:var(--accent-soft,#eef2ff);color:var(--accent,#334155);margin-right:9px;vertical-align:-9px}
+.ii svg{width:19px;height:19px;display:block}
+.app-main h1 .ii,.app-main h2 .ii{width:34px;height:34px;border-radius:10px;vertical-align:-10px}
+.app-main h1 .ii svg,.app-main h2 .ii svg{width:21px;height:21px}
+.app-main h3 .ii{width:28px;height:28px;vertical-align:-8px}
+.app-main button .ii{width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.2);color:#fff;margin-right:7px;vertical-align:-7px}
+.app-main button .ii svg{width:16px;height:16px}
+.app-main label .ii{width:24px;height:24px;border-radius:7px;margin-right:6px;vertical-align:-7px}
+.app-main label .ii svg{width:15px;height:15px}
+.app-main .stat .ii,.app-main .count .ii{width:32px;height:32px;margin:0 0 6px}
+.app-main .info .ii,.app-main .note .ii{width:26px;height:26px;vertical-align:-8px}
+.app-main .info>div{margin:2px 0}
+.app-main .sub .ii{width:26px;height:26px}
+@media (max-width:640px){.ii{width:27px;height:27px}.app-main h1 .ii,.app-main h2 .ii{width:30px;height:30px}}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 38a14 14 0 0 1 28 0"/><path d="M24 38L33 20"/><circle cx="34" cy="16" r="3.5"/><path d="M24 38v-8"/></svg></div><div class="app-titles"><div class="app-name">T10 彎腰姿勢提醒</div><div class="app-sub">115 智慧雨林人才培育計畫 · T10</div></div><span class="app-badge">MQTT 即時儀表板</span></header>
 <main class="app-main">
   <div class="card">
-    <h2>T10 彎腰姿勢提醒</h2>
-    <p class="sub">照服員彎腰姿勢提醒｜裝置：belt01｜ESP32 + MPU6050 + 震動馬達</p>
+    <h2><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>T10 彎腰姿勢提醒</h2>
+    <p class="sub"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>照服員彎腰姿勢提醒｜裝置：belt01｜ESP32 + MPU6050 + 震動馬達</p>
     <div id="statusBox" class="badge waiting">連線中...</div>
     <div class="info">
-      <div>累計提醒次數：<strong id="alertCount">--</strong> 次</div>
-      <div>目前彎腰角度：<strong>--</strong>（韌體未上傳即時角度，只上傳提醒次數）</div>
-      <div>提醒規則：彎腰超過 45° 且持續 5 秒 → 震動 1 秒；兩次提醒至少間隔 10 秒</div>
-      <div>最近一次提醒：<span id="lastAlert">--</span></div>
-      <div>最後更新時間：<span id="lastTime">--</span></div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>累計提醒次數：<strong id="alertCount">--</strong> 次</div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="4.5" r="2.3"/><path d="M13 8 9 13l3 3-1 5M9 13l-4 2M12 16l4 2 1 3"/></svg></span>目前彎腰角度：<strong>--</strong>（韌體未上傳即時角度，只上傳提醒次數）</div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>提醒規則：彎腰超過 45° 且持續 5 秒 → 震動 1 秒；兩次提醒至少間隔 10 秒</div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>最近一次提醒：<span id="lastAlert">--</span></div>
+      <div><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>最後更新時間：<span id="lastTime">--</span></div>
     </div>
 
     <div class="note">
-      <strong>資料來源（以韌體 <code>T10彎腰姿勢提醒.ino</code> 為準）：</strong><br>
+      <span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><strong>資料來源（以韌體 <code>T10彎腰姿勢提醒.ino</code> 為準）：</strong><br>
       MQTT Topic：<code>t10/posture/belt01</code>，每 10 秒上傳一次，Payload：<code>{"alert": &lt;提醒次數&gt;}</code>。
       開機後須站直 3 秒自動校準站直基準角度；MPU6050 SDA=GPIO21、SCL=GPIO22；震動馬達經 S8050 電晶體由 GPIO25 驅動。<br>
       <strong>注意：</strong>韌體預設 MQTT Broker 是區網 <code>192.168.0.100:1883</code>。要讓資料出現在本頁，須把 <code>.ino</code> 的 <code>MQTT_IP</code> 改為 <code>broker.emqx.io</code> 後重新上傳韌體。<br>
@@ -98,12 +115,12 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
     </div>
 
     <div class="sim">
-      <strong>模擬演示（非真實感測資料）：</strong><br>
-      <button class="warn" onclick="simBend()">模擬彎腰 52° 持續 5 秒 → 提醒 1 次</button>
+      <span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="2"/><path d="M7.5 8.5a6.5 6.5 0 0 1 9 0M4.8 5.8a10.5 10.5 0 0 1 14.4 0M12 15v6M8 21h8"/></svg></span><strong>模擬演示（非真實感測資料）：</strong><br>
+      <button class="warn" onclick="simBend()"><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span>模擬彎腰 52° 持續 5 秒 → 提醒 1 次</button>
       <div>模擬只在本頁顯示；收到真實 MQTT 訊息後自動切回真實資料。</div>
     </div>
 
-    <h3>訊息紀錄</h3>
+    <h3><span class="ii" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg></span>訊息紀錄</h3>
     <div id="eventLog">（尚無訊息）</div>
   </div>
 
