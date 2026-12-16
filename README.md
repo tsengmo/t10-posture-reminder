@@ -66,14 +66,14 @@
 開啟 `T10彎腰姿勢提醒.ino`，修改檔案上方「必改設定」區的佔位符：
 
 ```cpp
-const char* WIFI_SSID = "WiFi名稱";   // 改為實際 Wi-Fi 名稱
-const char* WIFI_PASS = "***";        // 改為實際 Wi-Fi 密碼
+const char* WIFI_SSID = "YOUR_WIFI_SSID";   // 改為實際 Wi-Fi 名稱
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";        // 改為實際 Wi-Fi 密碼
 const char* MQTT_IP   = "192.168.0.100";  // 改為實際 MQTT Broker IP
 const char* DEVICE_ID = "belt01";    // 裝置編號，多台裝置請各自編號
 ```
 
 - Wi-Fi 僅支援 **2.4 GHz**（ESP32 不支援 5 GHz），請確認連線的 SSID 為 2.4 GHz 頻段。
-- 檔案內的 `WiFi名稱`、`***`、`192.168.0.100` 皆為佔位符，上傳前務必替換為真實值；切勿將含有真實密碼的程式碼公開推送。
+- 檔案內的 `YOUR_WIFI_SSID`、`YOUR_WIFI_PASSWORD`、`192.168.0.100` 皆為佔位符，上傳前務必替換為真實值；切勿將含有真實密碼的程式碼公開推送。
 
 ### 3. 上傳與校準
 
