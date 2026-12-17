@@ -4,6 +4,20 @@
 
 > ⚠️ 倫理紅線：本裝置資料只用於排班與輔具規劃，不得作為個人績效考核；使用前須取得照服員同意。
 
+## Wi-Fi 三層配網（免改程式換 Wi-Fi）
+
+韌體內建三層配網，換 Wi-Fi 不用改程式重新燒錄（需安裝 **WiFiManager（tzapu）** 函式庫，見下方函式庫清單）：
+
+1. **記憶上次成功網路**：Preferences 記住上次成功連上的 Wi-Fi，開機先試連 10 秒。
+2. **預設清單**：`DEFAULT_WIFI_LIST` 逐組試連（每組 10 秒）。公開版只有 placeholder（`YOUR_WIFI_SSID` / `YOUR_WIFI_PASSWORD`），程式會自動跳過；自己燒錄版可填家裡／常用熱點，但**真密碼切勿推上公開 repo**。
+3. **配網熱點**：前兩層都連不上時，裝置開熱點 `T10-Setup`（密碼 `12345678`），手機連上後開 `192.168.4.1` 選網路輸密碼，成功後存入 Preferences。配網頁為繁體中文介面（中文標題＋按鈕／標籤中文化，如「設定 Wi-Fi／裝置資訊／離開／更新韌體」）。熱點開啟期間（最長 180 秒）主迴圈暫停，配網完成或逾時後恢復。
+
+已連網時可用儀表板「Wi-Fi 設定」區塊遠端掃描／切換：儀表板送 `CMD_SCAN_WIFI` 到下行 topic `t10/posture/belt01/cmd`，裝置回 `WIFI_LIST:` 清單到 `t10/posture/belt01`；送 `CMD_SET_WIFI:<ssid>|<password>` 試連新 Wi-Fi 15 秒，成功寫入 Preferences 並回 `WIFI_SWITCH_OK:<ssid>`，失敗自動退回原 Wi-Fi 並回 `WIFI_SWITCH_FAIL`。本模組原本沒有下行 topic，新增下行 topic `t10/posture/belt01/cmd`（既有 topic `t10/posture/<DEVICE_ID>` + `/cmd`）；掃描/切換結果回傳到既有狀態 topic `t10/posture/belt01`。既有 payload 不變。配網完成後請站直 3 秒完成開機校準（馬達短震表示校準完成）。
+
+- **重置配網**：長按 BOOT 鍵（GPIO0）3 秒，清除所有配網紀錄並重啟進配網。
+- **安全注意**：遠端切換的密碼經公開 MQTT broker（broker.emqx.io）傳輸，展示／家用可接受；客戶正式部署建議改私有 broker。
+- ESP32 只支援 2.4 GHz Wi-Fi，配網時請選 2.4 GHz 網路。
+
 ## 檔案說明
 
 | 檔案 | 說明 |
@@ -17,7 +31,7 @@
 
 - 線上儀表板（須先開 GitHub Pages）：https://tsengmo.github.io/t10-posture-reminder/
 - 訂閱 MQTT Topic `t10/posture/belt01`（`wss://broker.emqx.io:8084/mqtt`），每 10 秒更新一次累計提醒次數；無資料時顯示 `--`。
-- 注意：韌體預設 Broker 是區網 `192.168.0.100`，須把 `.ino` 的 `MQTT_IP` 改為 `broker.emqx.io` 後重新上傳，儀表板才收得到資料。韌體只上傳提醒次數 `{"alert": N}`，不傳即時彎腰角度。
+- 韌體預設 Broker 為公開 `broker.emqx.io`（`MQTT_IP`），與儀表板相同；Wi-Fi 用下方三層配網，免改程式。韌體只上傳提醒次數 `{"alert": N}`，不傳即時彎腰角度。
 
 ## 硬體接線
 
@@ -59,6 +73,7 @@
 3. 於函式庫管理員安裝以下函式庫：
    - **MPU6050**（作者 Arduino and PI）
    - **PubSubClient**（MQTT 用戶端）
+   - **WiFiManager**（作者 tzapu，三層配網用）
    - `Wire.h`、`WiFi.h` 為 ESP32 內建，無需另外安裝。
 
 ### 2. 修改必改設定（上傳前必做）
@@ -66,14 +81,15 @@
 開啟 `T10彎腰姿勢提醒.ino`，修改檔案上方「必改設定」區的佔位符：
 
 ```cpp
-const char* WIFI_SSID = "YOUR_WIFI_SSID";   // 改為實際 Wi-Fi 名稱
-const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";        // 改為實際 Wi-Fi 密碼
-const char* MQTT_IP   = "192.168.0.100";  // 改為實際 MQTT Broker IP
+const WifiCred DEFAULT_WIFI_LIST[] = {
+  { "YOUR_WIFI_SSID", "YOUR_WIFI_PASSWORD" },  // 預設清單（placeholder 自動跳過；真密碼勿推公開 repo）
+};
+const char* MQTT_IP   = "broker.emqx.io";  // 改為實際 MQTT Broker IP
 const char* DEVICE_ID = "belt01";    // 裝置編號，多台裝置請各自編號
 ```
 
 - Wi-Fi 僅支援 **2.4 GHz**（ESP32 不支援 5 GHz），請確認連線的 SSID 為 2.4 GHz 頻段。
-- 檔案內的 `YOUR_WIFI_SSID`、`YOUR_WIFI_PASSWORD`、`192.168.0.100` 皆為佔位符，上傳前務必替換為真實值；切勿將含有真實密碼的程式碼公開推送。
+- 檔案內的 `YOUR_WIFI_SSID`、`YOUR_WIFI_PASSWORD` 為佔位符會自動跳過，不改也能用配網熱點／儀表板遠端切換設定 Wi-Fi；切勿將含有真實密碼的程式碼公開推送。
 
 ### 3. 上傳與校準
 
@@ -95,7 +111,7 @@ const char* DEVICE_ID = "belt01";    // 裝置編號，多台裝置請各自編�
 
 ### MQTT
 
-- Broker：`MQTT_IP`（預設 `192.168.0.100`），埠號 **1883**；用戶端 ID 為 `DEVICE_ID`（預設 `belt01`）。
+- Broker：`MQTT_IP`（預設 `broker.emqx.io`），埠號 **1883**；用戶端 ID 為 `DEVICE_ID`（預設 `belt01`）。
 - 主題：`t10/posture/<DEVICE_ID>`（預設 `t10/posture/belt01`）。
 - 承載（Payload）：`{"alert": <提醒次數>}`，每 10 秒上傳一次；程式會在斷線時自動重連。
 
@@ -124,5 +140,5 @@ const char* DEVICE_ID = "belt01";    // 裝置編號，多台裝置請各自編�
 
 - **硬體**：ESP32 DevKit V1、MPU6050（I2C）、硬幣型震動馬達、S8050 NPN 電晶體、1kΩ 電阻
 - **韌體**：Arduino（C++）、Arduino IDE
-- **函式庫**：MPU6050（Arduino and PI）、PubSubClient、Wire、WiFi
+- **函式庫**：MPU6050（Arduino and PI）、PubSubClient、WiFiManager（tzapu）、Wire、WiFi
 - **通訊**：Wi-Fi 2.4 GHz、MQTT（1883，`t10/posture/<DEVICE_ID>`，JSON 承載 `{"alert": N}`）
