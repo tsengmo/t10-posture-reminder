@@ -142,3 +142,7 @@ const char* DEVICE_ID = "belt01";    // 裝置編號，多台裝置請各自編�
 - **韌體**：Arduino（C++）、Arduino IDE
 - **函式庫**：MPU6050（Arduino and PI）、PubSubClient、WiFiManager（tzapu）、Wire、WiFi
 - **通訊**：Wi-Fi 2.4 GHz、MQTT（1883，`t10/posture/<DEVICE_ID>`，JSON 承載 `{"alert": N}`）
+
+## 展示與下載
+
+- 下載最新版（APK／EXE）：https://github.com/tsengmo/t10-posture-reminder/releases/latest
